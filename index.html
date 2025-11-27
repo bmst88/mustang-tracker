@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Finance • Mustang Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+
+  <style>
+    :root {
+      --blue-top: #0b74ff;
+      --blue-bottom: #2f9bff;
+      --bg-page: #f4f6fb;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --accent: #0b74ff;
+      --accent-soft: rgba(11,116,255,0.1);
+      --danger: #ef4444;
+      --success: #10b981;
+      --border-soft: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--blue-top), var(--blue-bottom));
+      color: white;
+      padding: 16px 16px 80px;
+    }
+
+    .hero-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    /* CONTENT WRAP */
+    .content {
+      flex: 1;
+      max-width: 1040px;
+      margin: -48px auto 24px;
+      padding: 0 12px 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.12);
+      padding: 14px 16px;
+    }
+
+    .card + .card {
+      margin-top: 14px;
+    }
+
+    /* TOP STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* LAYOUT */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* FORM */
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field {
+      margin-bottom: 8px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 14px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      flex: 1 1 140px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+      flex: 0 0 auto;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* MUSTANG GOAL */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .small-muted {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-shell {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      margin-top: 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .progress-text {
+      margin-top: 6px;
+      font-size: 13px;
+      text-align: right;
+      color: var(--text-muted);
+    }
+
+    /* LIST */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .list-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .entries {
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .entry {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 13px;
+    }
+
+    .entry-main {
+      max-width: 70%;
+    }
+
+    .entry-source {
+      font-weight: 500;
+    }
+
+    .entry-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .entry-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .entry-amount {
+      font-weight: 600;
+    }
+
+    .empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 0 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-title">Welcome back, Mustang Witch 🐎</div>
+      <div class="hero-subtitle">Это твой личный дашборд доходов, накоплений и пути к машине мечты.</div>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- TOP STATS -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Сегодня</div>
+        <div class="stat-value" id="total-today">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">7 дней</div>
+        <div class="stat-value" id="total-week">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Месяц</div>
+        <div class="stat-value" id="total-month">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Накопления</div>
+        <div class="stat-value" id="total-save">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Emergency fund</div>
+        <div class="stat-value" id="total-emergency">$0.00</div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <!-- LEFT: FORM + LIST -->
+      <div class="column">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Добавить доход</div>
+            <div class="small-muted">проценты можно менять в любой момент</div>
+          </div>
+
+          <div class="field">
+            <label for="amount">Сумма, $</label>
+            <input id="amount" type="number" inputmode="decimal" placeholder="Например 120" />
+          </div>
+
+          <div class="field">
+            <label for="source">Источник</label>
+            <input id="source" type="text" placeholder="Grubhub, клининг, чаевые" />
+          </div>
+
+          <div class="field">
+            <label for="percentSave">% на накопления</label>
+            <input id="percentSave" type="number" value="20" />
+          </div>
+
+          <div class="field">
+            <label for="percentEmergency">% на emergency fund</label>
+            <input id="percentEmergency" type="number" value="10" />
+          </div>
+
+          <div class="field">
+            <label for="date">Дата</label>
+            <input id="date" type="date" />
+          </div>
+
+          <div class="actions-row">
+            <button class="btn-primary" id="add-btn">Сохранить доход</button>
+            <button class="btn-secondary" id="clear-all-btn">Сбросить всё</button>
+          </div>
+
+          <div id="error" class="error"></div>
+        </div>
+
+        <div class="card">
+          <div class="list-header">
+            <div class="list-title">Последние операции</div>
+            <button class="btn-secondary" id="clear-today-btn">Очистить только сегодня</button>
+          </div>
+          <div id="entries" class="entries"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: MUSTANG GOAL -->
+      <div class="column">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Цель: Mustang Fund</div>
+              <div class="small-muted">двигается только за счёт накоплений (не emergency)</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="mustangGoal">Сумма цели, $</label>
+            <input id="mustangGoal" type="number" value="5000" />
+          </div>
+
+          <div class="progress-shell">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <div class="progress-text" id="progress-text">0% • $0.00 из $5,000.00</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const STORAGE_KEY = "mos_income_tracker_v1";
+
+  function getTodayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveEntries(entries) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  }
+
+  function formatMoney(n) {
+    return "$" + n.toFixed(2);
+  }
+
+  function formatDate(str) {
+    if (!str) return "";
+    const [y, m, d] = str.split("-");
+    return `${d}.${m}.${y.slice(2)}`;
+  }
+
+  let entries = loadEntries();
+
+  function addEntry() {
+    const amountEl = document.getElementById("amount");
+    const sourceEl = document.getElementById("source");
+    const saveEl = document.getElementById("percentSave");
+    const emergEl = document.getElementById("percentEmergency");
+    const dateEl = document.getElementById("date");
+    const errorEl = document.getElementById("error");
+
+    errorEl.textContent = "";
+
+    const rawAmount = (amountEl.value || "").replace(",", ".");
+    const amount = parseFloat(rawAmount);
+    const source = (sourceEl.value || "").trim() || "Без описания";
+    const percentSave = parseFloat(saveEl.value);
+    const percentEmerg = parseFloat(emergEl.value);
+    const date = dateEl.value || getTodayStr();
+
+    if (isNaN(amount) || amount <= 0) {
+      errorEl.textContent = "Нужна положительная сумма";
+      return;
+    }
+
+    if (
+      isNaN(percentSave) ||
+      isNaN(percentEmerg) ||
+      percentSave < 0 ||
+      percentEmerg < 0 ||
+      percentSave + percentEmerg > 100
+    ) {
+      errorEl.textContent = "Сумма процентов должна быть от 0 до 100";
+      return;
+    }
+
+    const saveAmount = +(amount * (percentSave / 100)).toFixed(2);
+    const emergAmount = +(amount * (percentEmerg / 100)).toFixed(2);
+
+    const entry = {
+      id: Date.now(),
+      amount,
+      source,
+      saveAmount,
+      emergAmount,
+      percentSave,
+      percentEmerg,
+      date
+    };
+
+    entries.push(entry);
+    saveEntries(entries);
+
+    amountEl.value = "";
+    sourceEl.value = "";
+
+    render();
+  }
+
+  function clearToday() {
+    const today = getTodayStr();
+    entries = entries.filter(e => e.date !== today);
+    saveEntries(entries);
+    render();
+  }
+
+  function clearAll() {
+    if (!confirm("Удалить все записи?")) return;
+    entries = [];
+    saveEntries(entries);
+    render();
+  }
+
+  function calcTotals() {
+    const todayStr = getTodayStr();
+    const now = new Date();
+    const weekAgo = new Date();
+    weekAgo.setDate(now.getDate() - 6);
+
+    let sumToday = 0;
+    let sumWeek = 0;
+    let sumMonth = 0;
+    let sumSave = 0;
+    let sumEmerg = 0;
+
+    for (const e of entries) {
+      const dateObj = new Date(e.date + "T00:00:00");
+
+      if (e.date === todayStr) sumToday += e.amount;
+      if (dateObj >= weekAgo && dateObj <= now) sumWeek += e.amount;
+      if (
+        dateObj.getMonth() === now.getMonth() &&
+        dateObj.getFullYear() === now.getFullYear()
+      ) {
+        sumMonth += e.amount;
+      }
+
+      sumSave += e.saveAmount || 0;
+      sumEmerg += e.emergAmount || 0;
+    }
+
+    document.getElementById("total-today").textContent = formatMoney(sumToday);
+    document.getElementById("total-week").textContent = formatMoney(sumWeek);
+    document.getElementById("total-month").textContent = formatMoney(sumMonth);
+    document.getElementById("total-save").textContent = formatMoney(sumSave);
+    document.getElementById("total-emergency").textContent = formatMoney(sumEmerg);
+
+    updateMustangProgress(sumSave);
+  }
+
+  function renderEntries() {
+    const container = document.getElementById("entries");
+    container.innerHTML = "";
+
+    if (!entries.length) {
+      container.innerHTML = '<div class="empty">Пока пусто. Время добавить первый доллар.</div>';
+      return;
+    }
+
+    const sorted = [...entries].sort((a, b) => b.id - a.id).slice(0, 40);
+
+    for (const e of sorted) {
+      const row = document.createElement("div");
+      row.className = "entry";
+      row.innerHTML = `
+        <div class="entry-main">
+          <div class="entry-source">${e.source}</div>
+          <div class="entry-note">
+            Накопления: ${formatMoney(e.saveAmount)} (${e.percentSave || 0}%) •
+            Emergency: ${formatMoney(e.emergAmount)} (${e.percentEmerg || 0}%)
+          </div>
+          <div class="entry-date">${formatDate(e.date)}</div>
+        </div>
+        <div class="entry-amount">${formatMoney(e.amount)}</div>
+      `;
+      container.appendChild(row);
+    }
+  }
+
+  function updateMustangProgress(savedTotal) {
+    const goalEl = document.getElementById("mustangGoal");
+    const barEl = document.getElementById("progress-bar");
+    const textEl = document.getElementById("progress-text");
+
+    const goal = parseFloat(goalEl.value) || 0;
+    if (goal <= 0) {
+      barEl.style.width = "0%";
+      textEl.textContent = "Цель не задана";
+      return;
+    }
+
+    const percent = Math.min((savedTotal / goal) * 100, 100);
+    barEl.style.width = percent.toFixed(1) + "%";
+    textEl.textContent =
+      `${percent.toFixed(1)}% • ${formatMoney(savedTotal)} из ${formatMoney(goal)}`;
+  }
+
+  function render() {
+    const dateInput = document.getElementById("date");
+    if (!dateInput.value) dateInput.value = getTodayStr();
+
+    calcTotals();
+    renderEntries();
+  }
+
+  document.getElementById("add-btn").addEventListener("click", addEntry);
+  document.getElementById("clear-today-btn").addEventListener("click", clearToday);
+  document.getElementById("clear-all-btn").addEventListener("click", clearAll);
+  document.getElementById("mustangGoal").addEventListener("input", () => {
+    const totalSave = entries.reduce((sum, e) => sum + (e.saveAmount || 0), 0);
+    updateMustangProgress(totalSave);
+  });
+
+  render();
+</script>
+</body>
+</html>
